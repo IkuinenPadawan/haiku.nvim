@@ -209,11 +209,7 @@ M.write_haiku = function(lines, bufnr, visual_save, append)
 
   if has_content then
     if #lines > 0 then
-      local haikus_bufnr = vim.fn.bufnr(M.haikus_path)
-      if haikus_bufnr == -1 then
-        haikus_bufnr = vim.fn.bufadd(M.haikus_path)
-        vim.fn.bufload(haikus_bufnr)
-      end
+      local haikus_bufnr = M.get_haikus_buffer()
 
       local new_content = {}
 
@@ -369,6 +365,7 @@ M.get_haikus_buffer = function()
   local haikus_bufnr = vim.fn.bufnr(M.haikus_path)
   if haikus_bufnr == -1 then
     haikus_bufnr = vim.fn.bufadd(M.haikus_path)
+    vim.bo[haikus_bufnr].swapfile = false
     vim.fn.bufload(haikus_bufnr)
   end
 
@@ -393,8 +390,6 @@ M.create_floating_panel = function()
     style = 'minimal',
     border = M.ui_opts.panel_border,
   }
-
-  vim.api.nvim_buf_set_option(bufnr, 'swapfile', false)
 
   local bufnr = M.get_haikus_buffer()
 
