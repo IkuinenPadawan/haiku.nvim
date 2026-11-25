@@ -26,6 +26,7 @@ M.setup = function(opts)
     toggle_add_haiku_ctx_invert = '<Leader>ih',
     toggle_haikus = '<Leader>H',
     get_visual_selection = '<Leader>g',
+    append_haiku = '<Leader>ah',
   }, opts.keymaps or {})
 
   M.ui_opts = vim.tbl_deep_extend('force', {
@@ -69,6 +70,20 @@ M.setup = function(opts)
     'v',
     M.keymaps.toggle_add_haiku_ctx_invert,
     ':lua require("haiku").toggle_add_haiku("v", true)<CR>',
+    { noremap = true, silent = true }
+  )
+
+  vim.api.nvim_set_keymap(
+    'n',
+    M.keymaps.append_haiku,
+    ':lua require("haiku").toggle_add_haiku("n", false, true)<CR>',
+    { noremap = true, silent = true }
+  )
+
+  vim.api.nvim_set_keymap(
+    'v',
+    M.keymaps.append_haiku,
+    ':lua require("haiku").toggle_add_haiku("v", false, true)<CR>',
     { noremap = true, silent = true }
   )
 
@@ -183,7 +198,7 @@ M.setup_buffer_options = function(bufnr)
   })
 end
 
-M.write_haiku = function(lines, bufnr, visual_save)
+M.write_haiku = function(lines, bufnr, visual_save, append)
   local has_content = false
   for _, line in ipairs(lines) do
     if line:match '%S' then
@@ -206,11 +221,13 @@ M.write_haiku = function(lines, bufnr, visual_save)
         table.insert(new_content, line)
       end
 
-      if M.saved_context ~= nil then
+      if M.saved_context ~= nil and append == nil then
         table.insert(new_content, '`→ ' .. M.saved_context[1] .. ':' .. M.saved_context[2] .. '`')
       end
 
-      table.insert(new_content, '')
+      if append == nil then
+        table.insert(new_content, '')
+      end
       local haikus_lines = vim.api.nvim_buf_get_lines(haikus_bufnr, 0, -1, false)
 
       if not M.daily_headers then
@@ -243,12 +260,12 @@ M.write_haiku = function(lines, bufnr, visual_save)
   end
 end
 
-M.save_and_close = function()
+M.save_and_close = function(append)
   if M.haikus_winnr and vim.api.nvim_win_is_valid(M.haikus_winnr) then
     local bufnr = vim.api.nvim_win_get_buf(M.haikus_winnr)
     local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
 
-    M.write_haiku(lines, bufnr, false)
+    M.write_haiku(lines, bufnr, false, append)
   end
 end
 
@@ -278,7 +295,7 @@ M.save_visual_selection = function()
   M.write_haiku(lines, bufnr, true)
 end
 
-M.create_floating_window = function()
+M.create_floating_window = function(append)
   local width = math.floor(vim.o.columns * M.ui_opts.win_width)
   local height = M.ui_opts.win_height
 
@@ -299,22 +316,39 @@ M.create_floating_window = function()
 
   local buffer = vim.api.nvim_create_buf(false, true)
   M.setup_buffer_options(buffer)
-  vim.api.nvim_buf_set_keymap(
-    buffer,
-    'n',
-    '<CR>',
-    '<cmd>lua require("haiku").save_and_close()<CR>',
-    { noremap = true, desc = 'Save note and close window' }
-  )
 
-  vim.api.nvim_buf_set_keymap(
-    buffer,
-    'n',
-    '<Esc>',
-    '<cmd>lua require("haiku").save_and_close()<CR>',
-    { noremap = true, silent = true, desc = 'Save note and close' }
-  )
+  if append == nil then
+    vim.api.nvim_buf_set_keymap(
+      buffer,
+      'n',
+      '<CR>',
+      '<cmd>lua require("haiku").save_and_close()<CR>',
+      { noremap = true, desc = 'Save note and close window' }
+    )
 
+    vim.api.nvim_buf_set_keymap(
+      buffer,
+      'n',
+      '<Esc>',
+      '<cmd>lua require("haiku").save_and_close()<CR>',
+      { noremap = true, silent = true, desc = 'Save note and close' }
+    )
+  else
+    vim.api.nvim_buf_set_keymap(
+      buffer,
+      'n',
+      '<CR>',
+      '<cmd>lua require("haiku").save_and_close(true)<CR>',
+      { noremap = true, desc = 'Append note and close window' }
+    )
+    vim.api.nvim_buf_set_keymap(
+      buffer,
+      'n',
+      '<Esc>',
+      '<cmd>lua require("haiku").save_and_close(true)<CR>',
+      { noremap = true, silent = true, desc = 'Save note and close' }
+    )
+  end
   vim.api.nvim_buf_set_keymap(
     buffer,
     'i',
@@ -377,7 +411,7 @@ M.create_floating_panel = function()
   return winnr
 end
 
-M.toggle_add_haiku = function(mode, ctx_invert)
+M.toggle_add_haiku = function(mode, ctx_invert, append)
   local capture = M.capture_context ~= (ctx_invert == true)
   if mode == 'v' or mode == 'V' or mode == '\22' then
     M.saved_context = capture and M.get_context() or nil
@@ -388,7 +422,7 @@ M.toggle_add_haiku = function(mode, ctx_invert)
       M.haikus_winnr = nil
     else
       M.saved_context = capture and M.get_context() or nil
-      M.haikus_winnr = M.create_floating_window()
+      M.haikus_winnr = M.create_floating_window(append)
     end
   end
 end
