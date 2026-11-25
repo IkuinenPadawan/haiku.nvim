@@ -210,6 +210,8 @@ M.write_haiku = function(lines, bufnr, visual_save, append)
   if has_content then
     if #lines > 0 then
       local haikus_bufnr = M.get_haikus_buffer()
+      vim.o.autoread = true
+      vim.cmd('silent! checktime ' .. haikus_bufnr)
 
       local new_content = {}
 
