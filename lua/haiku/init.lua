@@ -394,12 +394,13 @@ M.create_floating_panel = function()
     border = M.ui_opts.panel_border,
   }
 
+  vim.api.nvim_buf_set_option(bufnr, 'swapfile', false)
+
   local bufnr = M.get_haikus_buffer()
 
   vim.api.nvim_buf_set_option(bufnr, 'filetype', 'markdown')
   vim.api.nvim_buf_set_option(bufnr, 'bufhidden', 'hide')
   vim.api.nvim_buf_set_option(bufnr, 'buftype', '')
-  vim.api.nvim_buf_set_option(bufnr, 'swapfile', false)
   vim.api.nvim_buf_set_option(bufnr, 'modified', false)
 
   local winnr = vim.api.nvim_open_win(bufnr, true, opts)
