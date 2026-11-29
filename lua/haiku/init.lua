@@ -318,9 +318,9 @@ M.get_visual_selection = function()
   return lines
 end
 
-M.save_visual_selection = function()
+M.save_visual_selection = function(append)
   local lines = M.get_visual_selection()
-  M.write_haiku(lines, bufnr, true)
+  M.write_haiku(lines, nil, true, append)
 end
 
 M.create_floating_window = function(append)
@@ -443,7 +443,7 @@ M.toggle_add_haiku = function(mode, ctx_invert, append)
   local capture = M.capture_context ~= (ctx_invert == true)
   if mode == 'v' or mode == 'V' or mode == '\22' then
     M.saved_context = capture and M.get_context() or nil
-    M.save_visual_selection()
+    M.save_visual_selection(append)
   else
     if M.haikus_winnr and vim.api.nvim_win_is_valid(M.haikus_winnr) then
       vim.api.nvim_win_close(M.haikus_winnr, true)
