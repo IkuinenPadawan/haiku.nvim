@@ -25,7 +25,6 @@ M.setup = function(opts)
     toggle_add_haiku = '<Leader>h',
     toggle_add_haiku_ctx_invert = '<Leader>ih',
     toggle_haikus = '<Leader>H',
-    get_visual_selection = '<Leader>g',
     append_haiku = '<Leader>ah',
   }, opts.keymaps or {})
 
@@ -91,13 +90,6 @@ M.setup = function(opts)
     'n',
     M.keymaps.toggle_haikus,
     ':lua require("haiku").toggle_haikus()<CR>',
-    { noremap = true, silent = true }
-  )
-
-  vim.api.nvim_set_keymap(
-    'v',
-    M.keymaps.get_visual_selection,
-    ':lua require("haiku").get_visual_selection()<CR>',
     { noremap = true, silent = true }
   )
 end
