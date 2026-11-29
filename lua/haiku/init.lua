@@ -137,6 +137,28 @@ M.get_insertion_point = function(lines, header_line)
   return header_line + 1
 end
 
+M.find_append_point = function(lines, start, skip_blank)
+  local first = start
+  if skip_blank then
+    while first <= #lines and not lines[first]:match '%S' do
+      first = first + 1
+    end
+  end
+  if first > #lines or not lines[first]:match '%S' or lines[first]:match '^#' then
+    return nil
+  end
+
+  local last = first
+  while last < #lines and lines[last + 1]:match '%S' and not lines[last + 1]:match '^#' do
+    last = last + 1
+  end
+
+  if last > first and lines[last]:match '^`→' then
+    return last - 1
+  end
+  return last
+end
+
 M.get_context = function()
   local bufname = vim.api.nvim_buf_get_name(0)
   if bufname == M.haikus_path or vim.bo.buftype == 'terminal' then
@@ -213,26 +235,34 @@ M.write_haiku = function(lines, bufnr, visual_save, append)
       vim.o.autoread = true
       vim.cmd('silent! checktime ' .. haikus_bufnr)
 
+      local haikus_lines = vim.api.nvim_buf_get_lines(haikus_bufnr, 0, -1, false)
+      local today_header = M.get_date_header()
+      local header_idx = M.daily_headers and M.find_header_line(haikus_lines, today_header) or nil
+
+      local append_idx
+      if append then
+        local block_start = header_idx and header_idx + 1 or 2
+        append_idx = M.find_append_point(haikus_lines, block_start, header_idx == nil)
+      end
+
       local new_content = {}
 
       for _, line in ipairs(lines) do
         table.insert(new_content, line)
       end
 
-      if M.saved_context ~= nil and append == nil then
-        table.insert(new_content, '`→ ' .. M.saved_context[1] .. ':' .. M.saved_context[2] .. '`')
-      end
-
-      if append == nil then
+      if append_idx == nil then
+        if M.saved_context ~= nil then
+          table.insert(new_content, '`→ ' .. M.saved_context[1] .. ':' .. M.saved_context[2] .. '`')
+        end
         table.insert(new_content, '')
       end
-      local haikus_lines = vim.api.nvim_buf_get_lines(haikus_bufnr, 0, -1, false)
 
-      if not M.daily_headers then
+      if append_idx ~= nil then
+        vim.api.nvim_buf_set_lines(haikus_bufnr, append_idx, append_idx, false, new_content)
+      elseif not M.daily_headers then
         vim.api.nvim_buf_set_lines(haikus_bufnr, 1, 1, false, new_content)
       else
-        local today_header = M.get_date_header()
-        local header_idx = M.find_header_line(haikus_lines, today_header)
         local insertion_point = M.get_insertion_point(haikus_lines, header_idx)
 
         if header_idx == nil then
