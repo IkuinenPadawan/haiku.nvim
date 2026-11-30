@@ -18,6 +18,7 @@ Deep focus is precious in any creative work. When ideas or reminders arise, swit
 
 - **Distraction-free capture**: Toggle a floating window, jot down thoughts, and return to work without breaking flow
 - **Visual selection capture**: Save highlighted text directly as a haiku without opening the capture window
+- **Append to the latest haiku**: Add a line or selection to your most recent haiku with `<Leader>ah`, placed before its source breadcrumb. With no haiku to append to, it saves as a new one
 - **Contextual breadcrumbs**: Automatically captures where each thought originated, with keymapping to jump back to the source
 - **Chronological order**: Recent haikus appear first with daily headers
 - **Persistent thoughts**: Notes are saved to a markdown file
@@ -65,18 +66,20 @@ use {
 
 ## Usage
 
-| Key            | Mode          | Action                                |
-|----------------|---------------|---------------------------------------|
-| `<Leader>h`    | Normal        | Toggle note taking window             |
-| `<Leader>ih`   | Normal        | As above but inverted context capture |
-| `<Leader>h`    | Visual        | Save selection as haiku               |
-| `<Leader>ih`   | Visual        | As above but inverted context capture |
-| `<Leader>H`    | Normal        | Toggle notes panel                    |
-| `<Enter>`      | Normal        | Save note and close                   |
-| `<Esc>`        | Normal        | Save note and close                   |
-| `<C-c>`        | Insert        | Discard note and close                |
-| `gr`           | Normal        | Jump to haiku's source location       |
-| `:Haiku`       | Command       | Toggle note window                    |
+| Key            | Mode          | Action                                   |
+|----------------|---------------|------------------------------------------|
+| `<Leader>h`    | Normal        | Toggle note taking window                |
+| `<Leader>ih`   | Normal        | As above but inverted context capture    |
+| `<Leader>h`    | Visual        | Save selection as haiku                  |
+| `<Leader>ih`   | Visual        | As above but inverted context capture    |
+| `<Leader>ah`   | Normal        | Open note window, append to latest haiku |
+| `<Leader>ah`   | Visual        | Append selection to latest haiku         |
+| `<Leader>H`    | Normal        | Toggle notes panel                       |
+| `<Enter>`      | Normal        | Save note and close                      |
+| `<Esc>`        | Normal        | Save note and close                      |
+| `<C-c>`        | Insert        | Discard note and close                   |
+| `gr`           | Normal        | Jump to haiku's source location          |
+| `:Haiku`       | Command       | Toggle note window                       |
 
 ## Output
 
@@ -113,6 +116,7 @@ require('haiku').setup({
     toggle_add_haiku = "<Leader>h",
     toggle_add_haiku_ctx_invert = "<Leader>ih", -- Invert context capture so if context capture is on, add haiku without it
     toggle_haikus = "<Leader>H",
+    append_haiku = "<Leader>ah",
   },
   ui = {
     border = "rounded",  -- Capture window border style (default: "rounded")
